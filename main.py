@@ -1,6 +1,9 @@
+from pathlib import Path
+
 import streamlit as st
 
 from app_model.db import connect_database
+from app_model.records import ensure_records_table
 from app_model.schema import create_user_table
 from app_model.session import init_session, log_in, log_out
 from app_model.users import get_user, login_user, register_user
@@ -11,11 +14,15 @@ init_session()
 conn = connect_database()
 create_user_table(conn)
 
+# Initialise repository data if the records table does not exist
+csv_path = Path(__file__).parent / "DATA" / "raw.csv"
+ensure_records_table(conn, csv_path)
+
 st.title("GitHub Repository Analytics")
 
 if st.session_state["logged_in"]:
     st.success(f"You are logged in as {st.session_state['username']}.")
-    st.write("Use the menu on the left: **Data**, **Dashboard** and **Manage**.")
+    st.write("Use the menu on the left: **Data**, **Dashboard**, **Manage** and **Ask AI**.")
     if st.button("Log out"):
         log_out()
         st.rerun()
