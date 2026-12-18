@@ -4,6 +4,20 @@ An interactive Python web application that allows users to explore,
 analyse and manage GitHub repository data. It is designed for students
 and developers interested in repository statistics and programming languages.
 
+## Live Application
+
+The application is deployed on Streamlit Community Cloud.
+
+Live URL: https://anshrith-gh-analytics.streamlit.app
+
+GitHub repository: https://github.com/Anshrith7997/CST1510_CW2
+
+Users can register a demonstration account and log in to access
+the application.
+
+The SQLite database is automatically initialised from the repository
+dataset if the records table does not exist.
+
 ## Data Source
 
 The dataset contains 100 public repositories retrieved from the
@@ -11,19 +25,21 @@ Python organisation using the GitHub REST API.
 
 API endpoint: https://api.github.com/orgs/python/repos
 
-The dataset includes repository names, programming languages,
-stars, forks, open issues, creation dates and repository URLs.
+The dataset includes repository IDs, repository names, programming
+languages, stars, forks, open issues, creation dates and repository URLs.
 
 ## Features
 
 - User registration and login using bcrypt password hashing
 - SQLite database storage
+- Automatic database initialisation
 - Repository search, sorting and filtering
 - Interactive dashboard with statistics and charts
 - Create, read, update and delete (CRUD) operations
 - Object-oriented repository analytics
 - AI assistant powered by Groq with conversation history
 - Automated testing using pytest
+- Online deployment using Streamlit Community Cloud
 
 ## Technologies Used
 
@@ -38,6 +54,7 @@ stars, forks, open issues, creation dates and repository URLs.
 - OpenAI Python library
 - pytest
 - Git and GitHub
+- Streamlit Community Cloud
 
 ## Installation and Running the Application
 
@@ -66,6 +83,9 @@ Create and populate the database:
 python load_data.py
 ```
 
+Note: Running load_data.py again replaces the repository records
+with the contents of raw.csv.
+
 Start the application:
 
 ```bash
@@ -77,6 +97,10 @@ Open the local URL displayed in the terminal.
 Register a new account and log in to access the Data, Dashboard,
 Manage and Ask AI pages.
 
+The application can also initialise its records table automatically
+using the existing DATA/raw.csv file when the database is created
+for the first time.
+
 ## AI Assistant Setup
 
 Create a Groq API key at https://console.groq.com.
@@ -85,6 +109,9 @@ Copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml`
 and replace the placeholder with your API key.
 
 The real API key must never be uploaded to GitHub.
+
+For online deployment, API secrets are configured privately through
+the Streamlit Community Cloud dashboard.
 
 The other application pages work without an AI API key.
 
@@ -116,12 +143,12 @@ and makes the code reusable and easier to test.
 |---|---|
 | `fetch_data.py` | Retrieves and cleans API data |
 | `load_data.py` | Creates and populates the SQLite database |
-| `main.py` | Login and registration page |
+| `main.py` | Login, registration and database initialisation |
 | `app_model/__init__.py` | Defines the Python package |
 | `app_model/db.py` | Database connection |
 | `app_model/schema.py` | Database table creation |
 | `app_model/users.py` | User authentication and password hashing |
-| `app_model/records.py` | Repository data and CRUD operations |
+| `app_model/records.py` | Repository data, CRUD and initialisation |
 | `app_model/session.py` | Login session management |
 | `app_model/analytics.py` | Object-oriented repository analytics |
 | `app_model/ai.py` | AI integration and dataset summaries |
@@ -164,6 +191,24 @@ The tests cover:
 The tests use temporary databases and a fake AI client, so no
 internet connection or API key is required.
 
+An additional database initialisation check confirmed that
+100 repository records were loaded automatically and that
+a deleted record was not restored during subsequent initialisation.
+
+The application was also deployed and manually tested using
+Streamlit Community Cloud.
+
+## Deployment
+
+The application is hosted on Streamlit Community Cloud using
+the main branch of the GitHub repository.
+
+The application entry point is main.py, and dependencies are
+defined in requirements.txt.
+
+The database is automatically created and populated from raw.csv
+when the records table does not exist.
+
 ## Security
 
 - Passwords are hashed using bcrypt rather than stored as plain text.
@@ -171,7 +216,8 @@ internet connection or API key is required.
 - Column names are validated before being used in SQL queries.
 - Protected pages require users to log in.
 - Database files and real API keys are excluded from GitHub
-  using `.gitignore`.
+  using .gitignore.
+- Cloud API secrets are managed through Streamlit Community Cloud.
 
 ## Limitations
 
@@ -182,9 +228,17 @@ about individual repositories.
 The AI functionality also depends on internet connectivity,
 API availability and provider rate limits.
 
+SQLite database storage on Streamlit Community Cloud is not
+guaranteed to be permanent.
+
+Registered users share the repository dataset and can modify
+its records. The deployed application is intended for educational
+and demonstration purposes.
+
 ## Future Improvements
 
 - Add more repository data and advanced filtering options.
 - Introduce role-based permissions for managing records.
 - Add CSV export functionality.
 - Improve AI analysis and dashboard visualisations.
+- Introduce persistent cloud database storage.
