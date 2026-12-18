@@ -1,6 +1,7 @@
 # Question: Which programming language has the highest average number of stars?
 
 import streamlit as st
+from app_model.analytics import RepositoryAnalytics
 
 from app_model.db import connect_database
 from app_model.records import get_all_records
@@ -48,23 +49,23 @@ if df.empty:
     st.warning("No rows match these filters.")
     st.stop()
 
+analytics = RepositoryAnalytics(df)
 c1, c2, c3 = st.columns(3)
-c1.metric("Repositories", len(df))
-c2.metric(f"Average {value}", round(df[value].mean(), 2))
-c3.metric(f"Highest {value}", df[value].max())
-
+c1.metric("Repositories", analytics.total_repositories())
+c2.metric(f"Average {value}", analytics.average_value(value))
+c3.metric(f"Highest {value}", analytics.highest_value(value))
 left, right = st.columns(2)
 
 left.subheader(f"Repositories per {category}")
 left.bar_chart(df[category].value_counts())
 
 right.subheader(f"Average {value} per {category}")
-right.bar_chart(df.groupby(category)[value].mean())
+right.bar_chart(analytics.average_by_category(category, value))
 
 st.subheader(f"Every repository: {value}")
 st.line_chart(df[value].reset_index(drop=True))
 
-averages = df.groupby(category)[value].mean()
+averages = analytics.average_by_category(category, value)
 highest = averages.idxmax()
 
 st.success(f"Highest average {value}: {highest} ({averages.max():.2f})")

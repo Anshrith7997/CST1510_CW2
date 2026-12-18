@@ -116,3 +116,19 @@ def test_short_password_is_refused(tmp_path):
     conn = make_db(tmp_path)
     assert register_user(conn, "anna", "1234")[0] is False
     conn.close()
+    
+from app_model.analytics import RepositoryAnalytics
+
+
+def test_repository_analytics():
+    df = pd.DataFrame({
+        "language": ["Python", "Python", "Java"],
+        "stars": [100, 200, 300]
+    })
+
+    analytics = RepositoryAnalytics(df)
+
+    assert analytics.total_repositories() == 3
+    assert analytics.average_value("stars") == 200
+    assert analytics.highest_value("stars") == 300
+    assert analytics.average_by_category("language", "stars")["Python"] == 150
